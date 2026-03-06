@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Basketball Stat Tracker</title>
+
+<style>
+body{
+font-family:Arial;
+background:#111;
+color:white;
+padding:20px;
+}
+
+h2{
+border-bottom:2px solid #444;
+}
+
+button{
+padding:6px 12px;
+margin:4px;
+cursor:pointer;
+}
+
+input{
+padding:5px;
+margin:3px;
+}
+
+.teamBox{
+border:1px solid #555;
+padding:10px;
+margin:10px 0;
+}
+
+.player{
+display:flex;
+gap:10px;
+margin:5px 0;
+}
+
+.stat{
+width:40px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Basketball League Tracker</h1>
+
+<h2>Add Team</h2>
+<input id="teamName" placeholder="Team Name">
+<button onclick="addTeam()">Add Team</button>
+
+<div id="teams"></div>
+
+<h2>Schedule Game</h2>
+
+<select id="teamA"></select>
+<select id="teamB"></select>
+<input type="time" id="gameTime">
+
+<button onclick="addGame()">Add Game</button>
+
+<div id="games"></div>
+
+<script>
+
+let teams = JSON.parse(localStorage.getItem("teams")) || []
+let games = JSON.parse(localStorage.getItem("games")) || []
+
+function save(){
+localStorage.setItem("teams",JSON.stringify(teams))
+localStorage.setItem("games",JSON.stringify(games))
+}
+
+function addTeam(){
+
+let name = document.getElementById("teamName").value
+
+teams.push({
+name:name,
+players:[]
+})
+
+save()
+render()
+
+}
+
+function addPlayer(teamIndex){
+
+let name = prompt("Player Name")
+let jersey = prompt("Jersey #")
+
+teams[teamIndex].players.push({
+name:name,
+jersey:jersey,
+pts:0,
+reb:0,
+ast:0
+})
+
+save()
+render()
+
+}
+
+function changeStat(teamIndex,playerIndex,stat,amount){
+
+teams[teamIndex].players[playerIndex][stat]+=amount
+
+if(teams[teamIndex].players[playerIndex][stat] < 0)
+teams[teamIndex].players[playerIndex][stat]=0
+
+save()
+render()
+
+}
+
+function render(){
+
+let teamDiv = document.getElementById("teams")
+teamDiv.innerHTML=""
+
+teams.forEach((team,teamIndex)=>{
+
+let box=document.createElement("div")
+box.className="teamBox"
+
+let html=`<h3>${team.name}</h3>
+<button onclick="addPlayer(${teamIndex})">Add Player</button>`
+
+team.players.forEach((p,playerIndex)=>{
+
+html+=`
+<div class="player">
+
+<b>#${p.jersey} ${p.name}</b>
+
+PTS: ${p.pts}
+<button onclick="changeStat(${teamIndex},${playerIndex},'pts',1)">+</button>
+<button onclick="changeStat(${teamIndex},${playerIndex},'pts',-1)">-</button>
+
+REB: ${p.reb}
+<button onclick="changeStat(${teamIndex},${playerIndex},'reb',1)">+</button>
+<button onclick="changeStat(${teamIndex},${playerIndex},'reb',-1)">-</button>
+
+AST: ${p.ast}
+<button onclick="changeStat(${teamIndex},${playerIndex},'ast',1)">+</button>
+<button onclick="changeStat(${teamIndex},${playerIndex},'ast',-1)">-</button>
+
+</div>
+`
+
+})
+
+box.innerHTML=html
+teamDiv.appendChild(box)
+
+})
+
+updateScheduleDropdown()
+
+renderGames()
+
+}
+
+function updateScheduleDropdown(){
+
+let teamA=document.getElementById("teamA")
+let teamB=document.getElementById("teamB")
+
+teamA.innerHTML=""
+teamB.innerHTML=""
+
+teams.forEach((team,i)=>{
+
+let option=document.createElement("option")
+option.value=i
+option.text=team.name
+
+teamA.appendChild(option.cloneNode(true))
+teamB.appendChild(option)
+
+})
+
+}
+
+function addGame(){
+
+let a=document.getElementById("teamA").value
+let b=document.getElementById("teamB").value
+let time=document.getElementById("gameTime").value
+
+games.push({
+teamA:a,
+teamB:b,
+time:time
+})
+
+save()
+renderGames()
+
+}
+
+function renderGames(){
+
+let div=document.getElementById("games")
+
+div.innerHTML="<h3>Schedule</h3>"
+
+games.forEach(g=>{
+
+div.innerHTML+=`
+<div>
+${teams[g.teamA].name} vs ${teams[g.teamB].name}
+ - ${g.time}
+</div>
+`
+
+})
+
+}
+
+render()
+
+</script>
+
+</body>
+</html>
